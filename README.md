@@ -49,3 +49,22 @@ python scripts/package_skill.py skills/harness-architect
 - Put long reusable knowledge in `references/`.
 - Put reusable output structures in `templates/`.
 - Update docs when adding new categories.
+
+<!-- claude-skills:skills-catalog:start -->
+
+## Skills Catalog
+
+| Skill | Description | Version | Default Agent | Supported Agents |
+| --- | --- | --- | --- | --- |
+| `harness-architect` | Design project-specific AI coding agent harnesses. | `0.1.0` | `claude-code` | `claude-code`, `codex`, `gemini`, `cursor` |
+
+### Install Examples
+
+```bash
+claude-skills install harness-architect . --agent claude-code
+claude-skills install harness-architect . --agent codex
+claude-skills install harness-architect . --agent gemini
+claude-skills install harness-architect . --agent cursor
+```
+
+<!-- claude-skills:skills-catalog:end -->

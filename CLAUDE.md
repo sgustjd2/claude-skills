@@ -28,6 +28,22 @@ This repository stores reusable Claude Skills, Claude Code commands, prompts, te
 - Put reusable templates in `assets/templates/` when they belong to a specific skill.
 - Do not bundle large files.
 
+## README Skills Catalog
+
+- `README.md` has a managed Skills Catalog generated from `skills/*/skill.json`.
+- Do not manually edit the section between the `claude-skills:skills-catalog` markers.
+- When adding, updating, or deleting a skill, regenerate it:
+
+```bash
+python scripts/update_readme.py
+```
+
+- In review/check mode, verify it is current:
+
+```bash
+python scripts/update_readme.py --check
+```
+
 ## Validation
 
 Run this after editing skills:

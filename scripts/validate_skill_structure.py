@@ -37,7 +37,7 @@ def validate_skill(skill_dir):
         errors.append(f"{name}: missing SKILL.md")
         return errors, warnings
 
-    text = skill_md.read_text(encoding="utf-8")
+    text = skill_md.read_text(encoding="utf-8-sig")
     fields = parse_frontmatter(text)
     if fields is None:
         errors.append(f"{name}: SKILL.md must start with YAML frontmatter delimited by '---'")

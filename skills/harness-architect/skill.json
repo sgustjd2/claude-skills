@@ -1,0 +1,24 @@
+{
+  "name": "harness-architect",
+  "description": "Design project-specific AI coding agent harnesses.",
+  "version": "0.1.0",
+  "default_agent": "claude-code",
+  "agents": {
+    "claude-code": {
+      "description": "Install Claude Code slash commands and optional project instructions.",
+      "files": []
+    },
+    "codex": {
+      "description": "Install Codex-oriented project instructions and reusable prompts.",
+      "files": []
+    },
+    "gemini": {
+      "description": "Install Gemini-oriented project instructions and reusable prompts.",
+      "files": []
+    },
+    "cursor": {
+      "description": "Install Cursor agent rules and reusable prompts.",
+      "files": []
+    }
+  }
+}
