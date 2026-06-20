@@ -1,0 +1,5 @@
+interface:
+  display_name: Harness Architect
+  short_description: Design project-specific AI coding agent harnesses.
+  icon: 🧰
+  color: blue

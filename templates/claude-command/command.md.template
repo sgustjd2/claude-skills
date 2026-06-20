@@ -1,0 +1,22 @@
+# /{{command_name}}
+
+{{description}}
+
+## Rules
+
+- Do not read or print secrets.
+- {{key_rule}}
+
+## Steps
+
+1. {{step_one}}
+2. {{step_two}}
+3. {{step_three}}
+
+## Output
+
+```md
+## {{output_title}}
+
+-
+```

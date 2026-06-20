@@ -1,0 +1,24 @@
+---
+name: {{skill_name}}
+description: {{description}}
+---
+
+# {{skill_title}}
+
+## Goal
+{{goal}}
+
+## When To Use
+{{trigger}}
+
+## Workflow
+1. {{step_one}}
+2. {{step_two}}
+3. {{step_three}}
+
+## References
+- Put long knowledge in `references/`.
+
+## Safety
+- Do not touch secrets.
+- Stop and ask before any irreversible action.

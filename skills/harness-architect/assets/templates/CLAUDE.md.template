@@ -1,0 +1,24 @@
+# {{project_name}} — Agent Instructions
+
+## Stack
+- {{stack}}
+
+## Commands
+- Install: {{install_command}}
+- Run: {{run_command}}
+- Test: {{test_command}}
+- Lint: {{lint_command}}
+
+## Architecture Notes
+- {{architecture_note}}
+
+## Rules
+- Do not modify feature code outside the requested scope.
+- {{key_rule}}
+
+## Safety
+- Do not read or print secrets.
+- Risky actions require human review.
+
+## Reference
+- See `docs/` for detailed guides.

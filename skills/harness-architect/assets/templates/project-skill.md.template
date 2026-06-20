@@ -1,0 +1,21 @@
+---
+name: {{skill_name}}
+description: {{description}}
+---
+
+# {{skill_title}}
+
+## When To Use
+{{trigger}}
+
+## Steps
+1. {{step_one}}
+2. {{step_two}}
+3. {{step_three}}
+
+## Verify
+- {{verification}}
+
+## Safety
+- Do not touch secrets.
+- Stop and ask before any irreversible action.

@@ -1,0 +1,16 @@
+# {{project_name}} — Agent Instructions
+
+## Stack
+- {{project_type}}
+- {{stack}}
+
+## Commands
+- {{confirmed_commands}}
+
+## Rules
+- Do not modify feature code outside the requested scope.
+- {{key_rule}}
+
+## Safety
+- Do not read or print secrets.
+- Risky actions require human review.

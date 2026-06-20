@@ -1,0 +1,13 @@
+# Rule: {{rule_name}}
+
+## When
+{{trigger}}
+
+## Do
+- {{required_action}}
+
+## Avoid
+- {{forbidden_action}}
+
+## Why
+{{rationale}}
