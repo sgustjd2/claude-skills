@@ -1,0 +1,12 @@
+{
+  "name": "pdf-report",
+  "description": "Write a body-only HTML fragment and get a styled A4 PDF report with page previews.",
+  "version": "0.1.0",
+  "default_agent": "claude-code",
+  "agents": {
+    "claude-code": {
+      "description": "Install as a Claude Code skill.",
+      "files": []
+    }
+  }
+}

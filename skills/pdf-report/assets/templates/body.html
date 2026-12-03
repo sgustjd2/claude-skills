@@ -1,0 +1,29 @@
+<!-- {{...}}를 모두 채운다. 해당 없는 장은 지운다. <html>·<head>는 build.py가 붙인다. -->
+<h1>{{보고서 제목}}</h1>
+<p>{{무엇을 확인했는지 한 문장}}</p>
+
+<h2>요약</h2>
+<div class="summary">
+  <ol>
+    <li><b>{{판단 한 문장}}</b> {{근거가 되는 수치와 횟수}}</li>
+    <li><b>{{확인한 범위}}</b> {{하지 않은 것}}</li>
+  </ol>
+</div>
+
+<h2>조건과 방법</h2>
+<table class="keep">
+  <tr><th style="width:24%">항목</th><th>내용</th></tr>
+  <tr><td>대상</td><td>{{무엇을, 실제인지 모의인지}}</td></tr>
+  <tr><td>환경</td><td>{{장비와 버전}}</td></tr>
+  <tr><td>성공 기준</td><td>{{시험 전에 정한 기준}}</td></tr>
+</table>
+
+<h2>결과</h2>
+<table class="keep">
+  <tr><th>항목</th><th>기대</th><th>실제</th><th>횟수</th></tr>
+  <tr><td>{{항목}}</td><td>{{기대}}</td><td>{{실제}}</td><td>{{횟수}}</td></tr>
+</table>
+<!-- 그림은 이 파일과 같은 폴더에 두고 <img src="shot.png" alt="설명"> 으로 넣는다. -->
+
+<h2>남은 것</h2>
+<p class="note">{{하지 않은 시험, 확인하지 못한 것, 주의할 점}}</p>
