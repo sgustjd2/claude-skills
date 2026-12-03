@@ -24,31 +24,68 @@ SENSITIVE = {
     "private key": r"-----BEGIN [A-Z ]*PRIVATE KEY-----",
     "access token": r"\b(?:ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9_-]{20,})",
 }
-# Nothing in the page may run script or load anything from the network.
-CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:"
+# Scripts stay blocked; the only network access allowed is the web font.
+CSP = ("default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; "
+       "font-src https://fonts.gstatic.com; img-src data:")
+FONTS = ("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600"
+         "&family=IBM+Plex+Mono:wght@400;500&display=swap")
 CSS = """
-@page { size: A4; margin: 15mm 14mm; }
+:root { --ink: #20282e; --dim: #67707a; --rule: #dde1e5; --wash: #f0f2f3; --accent: #2f5d96; --accent-wash: #e9f0f9;
+  --good: #1f7561; --good-wash: #e5f3ee; --warn: #94363d;
+  --sans: "IBM Plex Sans KR", "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  --mono: "IBM Plex Mono", Consolas, "Malgun Gothic", monospace; }
+@page { size: A4; margin: 14mm; }
 * { box-sizing: border-box; }
-body { margin: 0; color: #222831; font: 11.5px/1.65 Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
-  word-break: keep-all; overflow-wrap: anywhere; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-h1 { margin: 0; padding: 18px 20px; font-size: 21px; color: #fff; background: #134e4a; }
-h1 + p { margin: 0 0 18px; padding: 9px 20px; background: #ccfbf1; }
-h2 { margin: 24px 0 9px; padding-bottom: 4px; font-size: 15px; color: #134e4a; border-bottom: 2px solid #134e4a; break-after: avoid; }
-h3 { margin: 16px 0 6px; font-size: 12.5px; break-after: avoid; }
-p, ul, ol { margin: 0 0 9px; }
-.summary { padding: 12px 16px 4px; background: #f0fdfa; border-top: 3px solid #0d9488; break-inside: avoid; }
-.note { padding: 8px 12px; background: #fff7ed; border: 1px solid #fdba74; break-inside: avoid; }
-table { width: 100%; margin: 0 0 12px; border-collapse: collapse; font-size: 10.5px; }
-th, td { padding: 5px 8px; text-align: left; vertical-align: top; border: 1px solid #d1d5db; }
-th { background: #e5e7eb; }
-tr:nth-child(odd) td { background: #f9fafb; }
+body { margin: 0; color: var(--ink); font: 12px/1.62 var(--sans); word-break: keep-all; overflow-wrap: anywhere;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+h1 { margin: 0 0 6px; font-size: 22px; font-weight: 600; }
+h2 { margin: 24px 0 9px; font-size: 16px; font-weight: 600; break-after: avoid; }
+h3 { margin: 20px 0 8px; font-size: 13.5px; font-weight: 600; break-after: avoid; }
+h4 { margin: 0 0 7px; font-size: 12.5px; font-weight: 600; }
+b, strong, th { font-weight: 600; }
+p { margin: 0 0 10px; }
+p.sub, p.lead { color: var(--dim); break-after: avoid; }
+a { color: var(--accent); }
+code { padding: 1px 5px; font: 10.5px var(--mono); background: var(--wash); border-radius: 4px; }
+
+.panel { margin: 0 0 12px; padding: 6px 14px 8px; border: 1px solid var(--rule); border-radius: 10px; }
+table { width: 100%; border-collapse: collapse; font-size: 11px; }
+th, td { padding: 6px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
+th { padding-top: 9px; font-size: 10.5px; color: var(--dim); }
 tr { break-inside: avoid; }
-pre { padding: 10px 12px; font: 9.5px/1.6 Consolas, "D2Coding", monospace; background: #f3f4f6; white-space: pre-wrap; }
-code { font-family: Consolas, "D2Coding", monospace; font-size: .93em; background: #f3f4f6; padding: 0 3px; }
-img { display: block; max-width: 100%; margin: 0 auto 10px; }
-a { color: #0f766e; }
+tr:last-child td { border-bottom: 0; }
+
+ol.numbered { margin: 0; padding: 6px 0 0; list-style: none; counter-reset: item; }
+ol.numbered > li { position: relative; margin-bottom: 15px; padding-left: 30px; counter-increment: item; break-inside: avoid; }
+ol.numbered > li:last-child { margin-bottom: 4px; }
+ol.numbered > li::before { content: counter(item); position: absolute; left: 2px; font: 500 14px var(--mono); color: var(--accent); }
+ol.numbered b { display: block; margin-bottom: 2px; font-size: 12.5px; }
+ol.numbered small { display: block; margin-top: 3px; font-size: 11px; color: var(--dim); }
+
+ol.flow { margin: 0; padding: 0; list-style: none; counter-reset: step; }
+ol.flow > li { position: relative; padding: 9px 0 9px 38px; border-bottom: 1px solid var(--rule); counter-increment: step; break-inside: avoid; }
+ol.flow > li:last-child { border-bottom: 0; }
+ol.flow > li::before { content: counter(step); position: absolute; left: 16px; font-family: var(--mono); color: var(--dim); }
+.pill { display: inline-block; margin-left: 6px; padding: 0 9px; font-size: 11px; color: var(--dim); background: var(--wash); border-radius: 10px; }
+.pill.blue { color: var(--accent); background: var(--accent-wash); }
+.pill.green { color: var(--good); background: var(--good-wash); }
+
+blockquote { margin: 0 0 10px; padding: 0 0 0 13px; border-left: 3px solid var(--rule); break-inside: avoid; }
+blockquote.limit { border-left-color: var(--warn); }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 12px; }
+.cell { padding: 13px 15px; border: 1px solid var(--rule); border-radius: 10px; break-inside: avoid; }
+.cell p { margin: 0; }
+
+.shots { display: flex; gap: 6px; padding: 8px 0 4px; }
+.shots img { flex: 1; min-width: 0; }
+img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.caption { margin: 6px 0 2px; font-size: 11px; color: var(--dim); }
+.source { margin: 0 0 9px; overflow: hidden; border: 1px solid var(--rule); border-radius: 10px; }
+.source > div { padding: 11px 14px; border-bottom: 1px solid var(--rule); color: var(--dim); break-after: avoid; }
+.source > div code { margin-right: 9px; padding: 0; font-size: 13px; color: var(--ink); background: none; }
+.source pre { margin: 0; padding: 12px 14px; font: 9.5px/1.8 var(--mono); background: var(--wash); white-space: pre-wrap; }
 .keep { break-inside: avoid; }
-.newpage { break-before: page; }
+.newpage { margin-top: 0; break-before: page; }
 """
 
 
@@ -93,7 +130,7 @@ def render(body, base):
     name = html.escape(html.unescape(re.sub(r"<[^>]+>", "", title.group(1))).strip())
     return (f"<!doctype html><html lang='ko'><head><meta charset='utf-8'>"
             f'<meta http-equiv="Content-Security-Policy" content="{CSP}"><title>{name}</title>'
-            f"<style>{CSS}</style></head><body>{inline_images(body, base)}</body></html>")
+            f'<link rel="stylesheet" href="{html.escape(FONTS)}"><style>{CSS}</style></head><body>{inline_images(body, base)}</body></html>')
 
 
 def find_browser():
@@ -110,8 +147,9 @@ def to_pdf(page, pdf):
         raise ReportError("no Edge or Chrome found; open the HTML and print it to PDF")
     pdf.unlink(missing_ok=True)
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
-        subprocess.run([browser, "--headless", "--disable-gpu", "--no-pdf-header-footer", f"--user-data-dir={profile}",
-                        f"--print-to-pdf={pdf.resolve()}", page.resolve().as_uri()], check=True, timeout=120, capture_output=True)
+        subprocess.run([browser, "--headless", "--disable-gpu", "--no-pdf-header-footer", "--virtual-time-budget=10000",
+                        f"--user-data-dir={profile}", f"--print-to-pdf={pdf.resolve()}", page.resolve().as_uri()],
+                       check=True, timeout=120, capture_output=True)  # the time budget lets the web font load
         previous = -1
         for _ in range(60):  # on Windows the launcher can exit before the file is finished
             size = pdf.stat().st_size if pdf.is_file() else -1
