@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+"""Run reverse-api-engineer with the safety options this skill promises, whatever the caller passes."""
+
+import argparse
+import os
+import platform
+import re
+import sys
+from pathlib import Path
+from urllib.parse import urlsplit
+
+BASE = Path.home() / ".local" / "share" / "site-lookup"
+RAE = BASE / "venv" / "bin" / "reverse-api-engineer"
+DEFAULT_MAX_COST = 0.50
+
+
+def safe_env():
+    # A home of its own keeps rae on its defaults: Claude login, and with --headless a separate Chrome.
+    # API keys and cloud switches are dropped so a run can only use the Claude Code login.
+    blocked = ("RAE_", "ANTHROPIC_", "CLAUDE_CODE_USE_")
+    env = {k: v for k, v in os.environ.items() if not k.startswith(blocked)}
+    env["RAE_HOME"] = str(BASE / "home")
+    return env
+
+
+def unreviewed_packages(requirements):
+    """Lines of a client's requirements.txt that are not an exact pin from requirements.lock."""
+    if not requirements.is_file():
+        return []
+    lock = Path(__file__).resolve().with_name("requirements.lock").read_text(encoding="utf-8")
+    reviewed = {line.split()[0] for line in lock.splitlines() if re.match(r"[a-z0-9]", line)}
+    wanted = (line.split("#")[0].strip() for line in requirements.read_text(encoding="utf-8").splitlines())
+    return [line for line in wanted if line and line not in reviewed]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    new = commands.add_parser("new", help="사이트를 새로 조회해 클라이언트를 만든다")
+    new.add_argument("goal")
+    new.add_argument("url")
+    new.add_argument("--max-cost", type=float, default=DEFAULT_MAX_COST)
+    new.add_argument("--dry-run", action="store_true")
+    find = commands.add_parser("list", help="예전 조회를 찾는다")
+    find.add_argument("search")
+    again = commands.add_parser("run", help="만들어 둔 클라이언트를 다시 실행한다")
+    again.add_argument("--allow-install", action="store_true", help="requirements.txt의 패키지 설치를 허용한다")
+    again.add_argument("run_id")
+    again.add_argument("args", nargs=argparse.REMAINDER)
+    given = parser.parse_args()
+
+    if platform.system() == "Windows":
+        sys.exit("Windows에서는 WSL 안에서 실행하세요.")
+    if not RAE.is_file():
+        sys.exit("도구가 없습니다. scripts/install.py를 먼저 실행하세요.")
+
+    if given.command == "new":
+        if not given.url.startswith(("https://", "http://")):
+            parser.error("url은 http:// 또는 https://로 시작해야 합니다")
+        if not 0 < given.max_cost < float("inf"):
+            parser.error("--max-cost는 0보다 커야 합니다")
+        # list searches the goal only, so the goal carries the site name.
+        goal = f"{given.goal} ({urlsplit(given.url).hostname})"
+        command = ["agent", "-p", goal, "-u", given.url, "--headless", "--sandbox", "--max-cost", str(given.max_cost)]
+        command.append("--dry-run" if given.dry_run else "--json")
+    elif given.command == "list":
+        command = ["list", "--search", given.search, "--json"]
+    else:
+        if not re.fullmatch(r"[A-Za-z0-9_-]+", given.run_id):
+            parser.error("run_id가 올바르지 않습니다")
+        folder = BASE / "home" / "runs" / "scripts" / given.run_id
+        extra = unreviewed_packages(folder / "requirements.txt")
+        if not extra:
+            # The reviewed environment already has everything, so nothing is installed. No tokens are passed on.
+            script = folder / "api_client.py"
+            if not script.is_file():
+                sys.exit(f"만들어 둔 코드가 없습니다: {script}")
+            env = {k: os.environ[k] for k in ("PATH", "HOME", "LANG", "TMPDIR") if k in os.environ}
+            python = RAE.with_name("python")
+            os.chdir(folder)
+            os.execve(python, [str(python), "-B", str(script), *given.args], env)
+        # rae installs a client's requirements.txt without asking, and a model wrote that file.
+        if not given.allow_install:
+            sys.exit(f"검토하지 않은 패키지가 필요합니다: {', '.join(extra)}\n승인받은 뒤 --allow-install을 붙이세요.")
+        command = ["run", given.run_id, "--json", *given.args]
+    os.execve(RAE, [str(RAE), *command], safe_env())
+
+
+if __name__ == "__main__":
+    main()
