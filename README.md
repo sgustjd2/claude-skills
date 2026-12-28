@@ -43,18 +43,18 @@ python scripts/package_skill.py skills/harness-architect
 
 ### Set up `site-lookup` on another computer
 
-Mac, Linux, or Windows with WSL. Needs `git`, Python 3, [uv](https://docs.astral.sh/uv/), Node.js 20.19+, Google Chrome, and a signed-in Claude Code. Linux and WSL also need `bubblewrap` and `socat`.
+Mac, Linux, or Windows. Needs `git`, Python 3, [uv](https://docs.astral.sh/uv/), Node.js 20.19+, Google Chrome, and a signed-in Claude Code. Linux also needs `bubblewrap` and `socat`.
 
 ```bash
 git clone https://github.com/sgustjd2/claude-skills.git
 python3 claude-skills/skills/site-lookup/scripts/install.py
 ```
 
-On Windows, run both commands and Claude Code inside WSL: the sandbox does not work on native Windows. To update, run `git pull` and then `install.py` again. See the [security review](skills/site-lookup/references/security-review.md).
+On Windows, use `python` instead of `python3`. Windows has no sandbox, so a new lookup runs AI commands with your account's permissions and needs your approval each time (`--no-sandbox`). Use WSL if you want the sandbox. To update, run `git pull` and then `install.py` again. See the [security review](skills/site-lookup/references/security-review.md).
 
 #### Install with a prompt
 
-Paste this into Claude Code on the other computer. On Windows, use Claude Code running inside WSL.
+Paste this into Claude Code on the other computer.
 
 ```text
 # 목표
@@ -69,9 +69,9 @@ Paste this into Claude Code on the other computer. On Windows, use Claude Code r
 
 # 순서
 1. 환경 확인
-   - 운영체제를 확인한다. WSL이 아닌 Windows면 멈추고, WSL 안에서 Claude Code를 실행해 다시 하라고 안내한다.
+   - 운영체제를 확인한다. Windows면 아래 명령의 python3을 python으로 바꾸고, ~는 사용자 폴더의 전체 경로로 바꾼다.
    - 다음이 있는지 확인한다: git, python3, uv, Node.js 20.19 이상, npx, Google Chrome, 로그인된 Claude Code
-   - Linux나 WSL이면 bubblewrap(bwrap)과 socat도 확인한다. Chrome도 Windows가 아니라 Linux/WSL 안에 있어야 한다.
+   - Linux나 WSL이면 bubblewrap(bwrap)과 socat도 확인한다. WSL이면 Chrome도 WSL 안에 있어야 한다.
    - 없는 것은 목록과 설치 명령을 보여 주고, 내 승인을 받은 뒤에만 설치한다.
 
 2. 저장소 받기
@@ -89,18 +89,20 @@ Paste this into Claude Code on the other computer. On Windows, use Claude Code r
 5. 확인 (비용 없음)
    - ~/.claude/skills/site-lookup/SKILL.md가 있는지 확인한다.
    - 실행: python3 ~/.claude/skills/site-lookup/scripts/lookup.py new "책 제목과 가격" "https://books.toscrape.com/" --dry-run
-   - status가 ok이고, checks에 error가 없고, sandbox가 ok인지 확인한다.
+   - status가 ok이고 checks에 error가 없는지 확인한다. Windows가 아니면 sandbox도 ok여야 한다.
    - ANTHROPIC_API_KEY 관련 warn은 정상이다. Claude Code 로그인을 쓰기 때문이다.
 
 6. 실제 조회 시험 (선택)
    - 1회 최대 0.50달러 상당의 Claude 사용량이 든다고 알리고, 내가 승인하면 진행한다.
    - 5번 명령에서 --dry-run을 빼고, 목표를 "Travel 분류에 있는 모든 책의 제목, 가격, 재고 여부"로 바꿔 백그라운드로 실행한다.
+   - Windows에는 샌드박스가 없어 AI가 내 계정 권한으로 명령을 실행한다. 이 위험을 알리고 내가 승인하면 --no-sandbox를 붙인다.
    - 책 11권이 나오면 성공이다.
 
 # 지킬 것
 - reverse-api-engineer를 최신판으로 올리거나 따로 설치하지 않는다.
 - 해시 오류가 나면 검사를 끄거나 lock 파일을 고치지 말고 멈춘다.
-- 샌드박스를 끄거나 API 키를 넣어 우회하지 않는다.
+- Mac·Linux에서는 샌드박스를 끄지 않는다. Windows에서는 새로 조회할 때마다 승인받는다.
+- API 키를 넣어 우회하지 않는다.
 - ~/.claude의 다른 스킬, 설정, CLAUDE.md는 건드리지 않는다.
 - 같은 오류가 두 번 나면 반복하지 말고 오류 원문과 원인을 알려준다.
 
@@ -128,7 +130,7 @@ Paste this into Claude Code on the other computer. On Windows, use Claude Code r
 | --- | --- | --- | --- | --- |
 | `harness-architect` | Design project-specific AI coding agent harnesses. | `0.1.0` | `claude-code` | `claude-code`, `codex`, `gemini`, `cursor` |
 | `pdf-report` | Write a body-only HTML fragment and get a styled A4 PDF report with page previews. | `0.1.0` | `claude-code` | `claude-code` |
-| `site-lookup` | Look up public data on websites without an API, using a pinned and sandboxed reverse-api-engineer. | `0.1.0` | `claude-code` | `claude-code` |
+| `site-lookup` | Look up public data on websites without an API, using a pinned reverse-api-engineer, sandboxed on Mac and Linux. | `0.2.0` | `claude-code` | `claude-code` |
 
 ### Install Examples
 

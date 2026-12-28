@@ -7,7 +7,7 @@ description: 공식 API가 없는 웹사이트의 공개 데이터를 목록으�
 
 `reverse-api-engineer`(rae)가 별도 Chrome으로 사이트를 둘러보고, 데이터를 바로 받아 오는 파이썬 코드를 만든다. 아래 경로는 이 파일이 있는 폴더 기준이다.
 
-rae를 직접 부르지 말고 항상 `scripts/lookup.py`를 쓴다. 이 스크립트가 샌드박스, 로그인 없는 별도 브라우저, 1회 비용 상한 0.50달러를 강제하고 API 키를 빼고 실행한다.
+rae를 직접 부르지 말고 항상 `scripts/lookup.py`를 쓴다. 이 스크립트가 샌드박스(Windows 제외), 로그인 없는 별도 브라우저, 1회 비용 상한 0.50달러를 강제하고 API 키를 빼고 실행한다. Windows에서는 아래 `python3`을 `python`으로 바꾼다.
 
 ## 순서
 
@@ -31,6 +31,14 @@ rae를 직접 부르지 말고 항상 `scripts/lookup.py`를 쓴다. 이 스크�
    ```
 6. **알린다.** 결과, 가져온 건수와 빠진 것, 비용(`usage.total_cost_usd`), 코드 위치를 말한다.
 
+## Windows
+
+Windows에는 샌드박스가 없다. 새 조회에서는 AI가 사용자 계정 권한으로 명령을 승인 없이 실행하므로, 사이트에 숨은 지시문에 속으면 사용자의 파일까지 위험하다.
+
+- 4번 전에 이 위험과 조회할 주소를 알리고 **조회할 때마다** 승인을 받는다. 승인받은 뒤에만 `new`에 `--no-sandbox`를 붙인다. 예전 승인을 다시 쓰지 않는다.
+- 누구나 글을 올리는 사이트나 처음 보는 사이트는 권하지 않는다. Mac이나 WSL에서 조회하도록 안내한다.
+- 점검(`--dry-run`), `list`, `run`에는 `--no-sandbox`가 필요 없다.
+
 ## 지킬 것
 
 - 비용 상한은 사용자가 금액을 말했을 때만 `--max-cost`로 바꾼다. 사용량 한도로 거절되면 멈추고 알린다. 다른 키로 우회하지 않는다.
@@ -42,4 +50,4 @@ rae를 직접 부르지 말고 항상 `scripts/lookup.py`를 쓴다. 이 스크�
 
 ## 설치와 갱신
 
-도구가 없다고 나오면 사용자 승인을 받고 `python3 scripts/install.py`를 실행한다. 검토한 버전과 점검 내용은 `references/security-review.md`에 있다. `uv tool upgrade`나 최신판 설치로 바꾸지 않는다.
+도구가 없다고 나오면 사용자 승인을 받고 `python3 scripts/install.py`를 실행한다. 스크립트를 고쳤으면 `scripts/test_lookup.py`로 확인한다(비용 없음). 검토한 버전과 점검 내용은 `references/security-review.md`에 있다. `uv tool upgrade`나 최신판 설치로 바꾸지 않는다.

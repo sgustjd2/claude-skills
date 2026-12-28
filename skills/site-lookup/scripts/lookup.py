@@ -5,13 +5,20 @@ import argparse
 import os
 import platform
 import re
+import subprocess
 import sys
 from pathlib import Path
 from urllib.parse import urlsplit
 
 BASE = Path.home() / ".local" / "share" / "site-lookup"
-RAE = BASE / "venv" / "bin" / "reverse-api-engineer"
+WINDOWS = platform.system() == "Windows"
+BIN = BASE / "venv" / ("Scripts" if WINDOWS else "bin")
+SUFFIX = ".exe" if WINDOWS else ""
+RAE = BIN / f"reverse-api-engineer{SUFFIX}"
+PYTHON = BIN / f"python{SUFFIX}"
 DEFAULT_MAX_COST = 0.50
+CREDENTIAL = re.compile(r"TOKEN|SECRET|PASSW|CREDENTIAL|AUTH|PRIVATE|(^|_)(PAT|KEY|APIKEY)(_|$)|^(AWS|AZURE|GOOGLE)_", re.IGNORECASE)
+CLIENT_ENV = ("PATH", "HOME", "LANG", "TMPDIR", "SYSTEMROOT", "USERPROFILE", "TEMP", "TMP")
 
 
 def safe_env():
@@ -19,6 +26,9 @@ def safe_env():
     # API keys and cloud switches are dropped so a run can only use the Claude Code login.
     blocked = ("RAE_", "ANTHROPIC_", "CLAUDE_CODE_USE_")
     env = {k: v for k, v in os.environ.items() if not k.startswith(blocked)}
+    if WINDOWS:
+        # Elsewhere the sandbox keeps these from the agent's commands.
+        env = {k: v for k, v in env.items() if k == "CLAUDE_CODE_OAUTH_TOKEN" or not CREDENTIAL.search(k)}
     env["RAE_HOME"] = str(BASE / "home")
     return env
 
@@ -33,7 +43,18 @@ def unreviewed_packages(requirements):
     return [line for line in wanted if line and line not in reviewed]
 
 
+def launch(command, env, cwd=None):
+    """Replace this process, so stopping it stops the run. Windows has no real exec: wait for the child there."""
+    if WINDOWS:
+        sys.exit(subprocess.run(command, env=env, cwd=cwd).returncode)
+    if cwd:
+        os.chdir(cwd)
+    os.execve(command[0], command, env)
+
+
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     new = commands.add_parser("new", help="사이트를 새로 조회해 클라이언트를 만든다")
@@ -41,6 +62,7 @@ def main():
     new.add_argument("url")
     new.add_argument("--max-cost", type=float, default=DEFAULT_MAX_COST)
     new.add_argument("--dry-run", action="store_true")
+    new.add_argument("--no-sandbox", action="store_true", help="Windows 전용. 사용자가 이번 조회의 위험을 승인했을 때만 쓴다")
     find = commands.add_parser("list", help="예전 조회를 찾는다")
     find.add_argument("search")
     again = commands.add_parser("run", help="만들어 둔 클라이언트를 다시 실행한다")
@@ -49,8 +71,6 @@ def main():
     again.add_argument("args", nargs=argparse.REMAINDER)
     given = parser.parse_args()
 
-    if platform.system() == "Windows":
-        sys.exit("Windows에서는 WSL 안에서 실행하세요.")
     if not RAE.is_file():
         sys.exit("도구가 없습니다. scripts/install.py를 먼저 실행하세요.")
 
@@ -59,9 +79,16 @@ def main():
             parser.error("url은 http:// 또는 https://로 시작해야 합니다")
         if not 0 < given.max_cost < float("inf"):
             parser.error("--max-cost는 0보다 커야 합니다")
+        if given.no_sandbox and not WINDOWS:
+            parser.error("--no-sandbox는 Windows에서만 쓸 수 있습니다")
+        if WINDOWS and not given.no_sandbox and not given.dry_run:
+            sys.exit("Windows에는 샌드박스가 없어 AI가 내 계정 권한으로 명령을 실행합니다.\n"
+                     "사용자에게 위험을 알리고 승인받은 뒤 --no-sandbox를 붙이세요.")
         # list searches the goal only, so the goal carries the site name.
         goal = f"{given.goal} ({urlsplit(given.url).hostname})"
-        command = ["agent", "-p", goal, "-u", given.url, "--headless", "--sandbox", "--max-cost", str(given.max_cost)]
+        command = ["agent", "-p", goal, "-u", given.url, "--headless", "--max-cost", str(given.max_cost)]
+        if not WINDOWS:
+            command.append("--sandbox")
         command.append("--dry-run" if given.dry_run else "--json")
     elif given.command == "list":
         command = ["list", "--search", given.search, "--json"]
@@ -75,15 +102,14 @@ def main():
             script = folder / "api_client.py"
             if not script.is_file():
                 sys.exit(f"만들어 둔 코드가 없습니다: {script}")
-            env = {k: os.environ[k] for k in ("PATH", "HOME", "LANG", "TMPDIR") if k in os.environ}
-            python = RAE.with_name("python")
-            os.chdir(folder)
-            os.execve(python, [str(python), "-B", str(script), *given.args], env)
+            env = {k: os.environ[k] for k in CLIENT_ENV if k in os.environ}
+            env["PYTHONIOENCODING"] = "utf-8"
+            launch([str(PYTHON), "-B", str(script), *given.args], env, folder)
         # rae installs a client's requirements.txt without asking, and a model wrote that file.
         if not given.allow_install:
             sys.exit(f"검토하지 않은 패키지가 필요합니다: {', '.join(extra)}\n승인받은 뒤 --allow-install을 붙이세요.")
         command = ["run", given.run_id, "--json", *given.args]
-    os.execve(RAE, [str(RAE), *command], safe_env())
+    launch([str(RAE), *command], safe_env())
 
 
 if __name__ == "__main__":
