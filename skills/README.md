@@ -15,3 +15,4 @@
 
 - `harness-architect` — 기존 저장소를 위한 프로젝트 맞춤형 AI 코딩 에이전트 하네스를 설계·검토·개선
 - `pdf-report` — 본문 HTML만 써서 A4 PDF 보고서와 쪽 그림을 만들기
+- `site-lookup` — 공식 API가 없는 사이트의 공개 데이터를 조회하고 다시 쓸 코드로 남기기
