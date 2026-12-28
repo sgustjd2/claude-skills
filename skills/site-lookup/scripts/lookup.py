@@ -2,17 +2,21 @@
 """Run reverse-api-engineer with the safety options this skill promises, whatever the caller passes."""
 
 import argparse
+import json
 import os
 import platform
 import re
+import shutil
 import subprocess
 import sys
+import uuid
 from pathlib import Path
 from urllib.parse import urlsplit
 
 BASE = Path.home() / ".local" / "share" / "site-lookup"
 WINDOWS = platform.system() == "Windows"
 BIN = BASE / "venv" / ("Scripts" if WINDOWS else "bin")
+CLIENTS = BASE / "home" / "runs" / "scripts"
 SUFFIX = ".exe" if WINDOWS else ""
 RAE = BIN / f"reverse-api-engineer{SUFFIX}"
 PYTHON = BIN / f"python{SUFFIX}"
@@ -43,6 +47,21 @@ def unreviewed_packages(requirements):
     return [line for line in wanted if line and line not in reviewed]
 
 
+def save(goal, url, source):
+    """Keep a client written from an ego lite session next to rae's, so list and run find it."""
+    run_id = f"ego-{uuid.uuid4().hex[:8]}"
+    folder = CLIENTS / run_id
+    folder.mkdir(parents=True)
+    shutil.copyfile(source, folder / "api_client.py")
+    (folder / "lookup.json").write_text(json.dumps({"run_id": run_id, "prompt": goal, "url": url}, ensure_ascii=False), encoding="utf-8")
+    print(run_id)
+
+
+def saved(search):
+    found = [json.loads(path.read_text(encoding="utf-8")) for path in sorted(CLIENTS.glob("ego-*/lookup.json"))]
+    return [run for run in found if search.casefold() in f"{run['prompt']} {run['url']}".casefold()]
+
+
 def launch(command, env, cwd=None):
     """Replace this process, so stopping it stops the run. Windows has no real exec: wait for the child there."""
     if WINDOWS:
@@ -65,6 +84,10 @@ def main():
     new.add_argument("--no-sandbox", action="store_true", help="Windows 전용. 사용자가 이번 조회의 위험을 승인했을 때만 쓴다")
     find = commands.add_parser("list", help="예전 조회를 찾는다")
     find.add_argument("search")
+    keep = commands.add_parser("save", help="ego lite로 만든 클라이언트를 보관한다")
+    keep.add_argument("goal")
+    keep.add_argument("url")
+    keep.add_argument("file", type=Path)
     again = commands.add_parser("run", help="만들어 둔 클라이언트를 다시 실행한다")
     again.add_argument("--allow-install", action="store_true", help="requirements.txt의 패키지 설치를 허용한다")
     again.add_argument("run_id")
@@ -74,9 +97,13 @@ def main():
     if not RAE.is_file():
         sys.exit("도구가 없습니다. scripts/install.py를 먼저 실행하세요.")
 
+    if given.command in ("new", "save") and not given.url.startswith(("https://", "http://")):
+        parser.error("url은 http:// 또는 https://로 시작해야 합니다")
+    if given.command == "save":
+        if not given.file.is_file():
+            parser.error(f"파일이 없습니다: {given.file}")
+        return save(given.goal, given.url, given.file)
     if given.command == "new":
-        if not given.url.startswith(("https://", "http://")):
-            parser.error("url은 http:// 또는 https://로 시작해야 합니다")
         if not 0 < given.max_cost < float("inf"):
             parser.error("--max-cost는 0보다 커야 합니다")
         if given.no_sandbox and not WINDOWS:
@@ -91,11 +118,13 @@ def main():
             command.append("--sandbox")
         command.append("--dry-run" if given.dry_run else "--json")
     elif given.command == "list":
-        command = ["list", "--search", given.search, "--json"]
+        listed = subprocess.run([str(RAE), "list", "--search", given.search, "--json"], env=safe_env(), stdout=subprocess.PIPE, check=True)
+        print(json.dumps(saved(given.search) + json.loads(listed.stdout), ensure_ascii=False, indent=2))
+        return None
     else:
         if not re.fullmatch(r"[A-Za-z0-9_-]+", given.run_id):
             parser.error("run_id가 올바르지 않습니다")
-        folder = BASE / "home" / "runs" / "scripts" / given.run_id
+        folder = CLIENTS / given.run_id
         extra = unreviewed_packages(folder / "requirements.txt")
         if not extra:
             # The reviewed environment already has everything, so nothing is installed. No tokens are passed on.
