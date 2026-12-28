@@ -13,6 +13,8 @@ GO9ME's personal repository for reusable Claude Skills, Claude Code commands, pr
 | `scripts/` | Validation and packaging utilities |
 | `docs/` | Maintenance guides |
 | `examples/` | Example requests and outputs |
+| `sources/` | Lists of posts already reviewed for a skill |
+| `.claude-plugin/` | Plugin marketplace definition |
 
 ## Quick Start
 
@@ -40,6 +42,17 @@ python scripts/validate_skill_structure.py skills
 ```bash
 python scripts/package_skill.py skills/harness-architect
 ```
+
+### Install `consistent-ui` as a plugin
+
+Looks up real sites that fit the project type (through [designrefs.com](https://designrefs.com/)), keeps every page of a web UI on one set of tokens and components, then checks the result for emoji icons, broken buttons and fonts, and drifting sizes. Run in Claude Code on any computer:
+
+```text
+/plugin marketplace add sgustjd2/claude-skills
+/plugin install consistent-ui@sgustjd2-skills
+```
+
+Get a newer version with `/plugin marketplace update sgustjd2-skills`, then `/plugin update consistent-ui@sgustjd2-skills`. The rules come from public design channels listed in [sources.md](skills/consistent-ui/references/sources.md); `scripts/design_sources.py` finds their new posts.
 
 ### Set up `site-lookup` on another computer
 
@@ -130,6 +143,7 @@ Paste this into Claude Code on the other computer.
 
 | Skill | Description | Version | Default Agent | Supported Agents |
 | --- | --- | --- | --- | --- |
+| `consistent-ui` | Lock design tokens and shared components first, then build and verify UI so every page looks like one product. | `0.1.0` | `claude-code` | `claude-code` |
 | `harness-architect` | Design project-specific AI coding agent harnesses. | `0.1.0` | `claude-code` | `claude-code`, `codex`, `gemini`, `cursor` |
 | `pdf-report` | Write a body-only HTML fragment and get a styled A4 PDF report with page previews. | `0.1.0` | `claude-code` | `claude-code` |
 | `site-lookup` | Look up public data on websites without an API, with ego lite, or a pinned reverse-api-engineer when it is missing. | `0.3.0` | `claude-code` | `claude-code` |
@@ -137,6 +151,7 @@ Paste this into Claude Code on the other computer.
 ### Install Examples
 
 ```bash
+claude-skills install consistent-ui . --agent claude-code
 claude-skills install harness-architect . --agent claude-code
 claude-skills install harness-architect . --agent codex
 claude-skills install harness-architect . --agent gemini
