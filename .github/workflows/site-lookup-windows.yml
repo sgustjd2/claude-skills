@@ -1,0 +1,26 @@
+name: site-lookup-windows
+
+on:
+  pull_request:
+    paths:
+      - "skills/site-lookup/**"
+      - ".github/workflows/site-lookup-windows.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: python -m pip install uv
+      - name: Install into an empty home and check the guards
+        run: python -B skills/site-lookup/scripts/test_lookup.py
