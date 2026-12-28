@@ -9,9 +9,12 @@
 | [마디아 YouTube](https://www.youtube.com/@UXUIDesign) 영상 | 908 | 896개는 자막으로 주제별 언급을 집계, 그중 50개는 자막을 끝까지 읽음, 화면까지 본 것은 2개 |
 | 마디아 YouTube 쇼츠 | 508 | 제목 목록만 |
 | [madia_designer Instagram](https://www.instagram.com/madia_designer/) | 293 | 캡션 전체. 릴스 영상 속 화면은 보지 않음 |
-| [figma_tutor YouTube](https://www.youtube.com/@figma_tutor) | 367 | 307개 자막을 받아 내용이 충분한 236개로 주제별 언급을 집계, 그중 20개는 자막을 끝까지 읽음 |
+| [figma_tutor YouTube](https://www.youtube.com/@figma_tutor) | 367 | 309개 자막을 받아 내용이 충분한 237개로 주제별 언급을 집계, 그중 20개는 자막을 끝까지 읽음 |
+| [디자인 허브](https://designrefs.com/) | 사이트 500, 트렌드 33 | 저장소에 옮기지 않고 `scripts/find_refs.py`가 쓸 때마다 읽는다. 종류별로 고른 후보는 이 스킬이 정했다 |
 
-마디아 영상에서 세 번 넘게 언급된 주제는 여백, 아이콘, 모서리, 버튼, 그림자, 정렬, 글자 크기, 그라디언트, 위계 순으로 많았다. figma_tutor는 버튼, 토큰, 컴포넌트, 아이콘, AI 활용 순이다.
+figma_tutor에서 자막이 없는 25개는 보지 못했고, 접속 제한으로 못 받은 33개는 다음 갱신 때 다시 본다.
+
+마디아 영상에서 한 영상에 세 번 이상 언급된 주제는 여백, 아이콘, 모서리, 버튼, 그림자, 정렬, 글자 크기, 그라디언트, 위계 순으로 많았다. figma_tutor는 버튼, 토큰, 컴포넌트, 아이콘, AI 활용 순이다.
 
 ## 규칙별 출처
 

@@ -45,7 +45,7 @@ python scripts/package_skill.py skills/harness-architect
 
 ### Install `consistent-ui` as a plugin
 
-Keeps every page of a web UI on one set of tokens and components, then checks the result for emoji icons, broken buttons and fonts, and drifting sizes. Run in Claude Code on any computer:
+Looks up real sites that fit the project type (through [designrefs.com](https://designrefs.com/)), keeps every page of a web UI on one set of tokens and components, then checks the result for emoji icons, broken buttons and fonts, and drifting sizes. Run in Claude Code on any computer:
 
 ```text
 /plugin marketplace add sgustjd2/claude-skills

@@ -53,7 +53,7 @@ def run(cmd, **kwargs):
 def youtube_new(source, seen):
     items, reached = [], False
     for tab in source["tabs"]:
-        r = run(["yt-dlp", "--flat-playlist", "--playlist-end", "60", "--print", "%(id)s\t%(title)s", f"{source['url']}/{tab}"])
+        r = run(["yt-dlp", "--flat-playlist", "--playlist-end", "300", "--print", "%(id)s\t%(title)s", f"{source['url']}/{tab}"])
         if r.returncode == 0:
             reached = True
         for line in r.stdout.splitlines():
