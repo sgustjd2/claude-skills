@@ -9,7 +9,7 @@
 | [마디아 YouTube](https://www.youtube.com/@UXUIDesign) 영상 | 908 | 896개는 자막으로 주제별 언급을 집계, 그중 50개는 자막을 끝까지 읽음, 화면까지 본 것은 2개 |
 | 마디아 YouTube 쇼츠 | 508 | 제목 목록만 |
 | [madia_designer Instagram](https://www.instagram.com/madia_designer/) | 293 | 캡션 전체. 릴스 영상 속 화면은 보지 않음 |
-| [figma_tutor YouTube](https://www.youtube.com/@figma_tutor) | 367 | FTCOUNT개는 자막으로 주제별 언급을 집계, 그중 20개는 자막을 끝까지 읽음 |
+| [figma_tutor YouTube](https://www.youtube.com/@figma_tutor) | 367 | 307개 자막을 받아 내용이 충분한 236개로 주제별 언급을 집계, 그중 20개는 자막을 끝까지 읽음 |
 
 마디아 영상에서 세 번 넘게 언급된 주제는 여백, 아이콘, 모서리, 버튼, 그림자, 정렬, 글자 크기, 그라디언트, 위계 순으로 많았다. figma_tutor는 버튼, 토큰, 컴포넌트, 아이콘, AI 활용 순이다.
 
