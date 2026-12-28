@@ -1,0 +1,12 @@
+{
+  "name": "consistent-ui",
+  "description": "Lock design tokens and shared components first, then build and verify UI so every page looks like one product.",
+  "version": "0.1.0",
+  "default_agent": "claude-code",
+  "agents": {
+    "claude-code": {
+      "description": "Install as a Claude Code skill.",
+      "files": []
+    }
+  }
+}

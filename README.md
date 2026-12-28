@@ -13,6 +13,8 @@ GO9ME's personal repository for reusable Claude Skills, Claude Code commands, pr
 | `scripts/` | Validation and packaging utilities |
 | `docs/` | Maintenance guides |
 | `examples/` | Example requests and outputs |
+| `sources/` | Lists of posts already reviewed for a skill |
+| `.claude-plugin/` | Plugin marketplace definition |
 
 ## Quick Start
 
@@ -41,6 +43,17 @@ python scripts/validate_skill_structure.py skills
 python scripts/package_skill.py skills/harness-architect
 ```
 
+### Install `consistent-ui` as a plugin
+
+Keeps every page of a web UI on one set of tokens and components, then checks the result for emoji icons, broken buttons and fonts, and drifting sizes. Run in Claude Code on any computer:
+
+```text
+/plugin marketplace add sgustjd2/claude-skills
+/plugin install consistent-ui@sgustjd2-skills
+```
+
+Get a newer version with `/plugin marketplace update sgustjd2-skills`, then `/plugin update consistent-ui@sgustjd2-skills`. The rules come from public design channels listed in [sources.md](skills/consistent-ui/references/sources.md); `scripts/design_sources.py` finds their new posts.
+
 ### Set up `site-lookup` on another computer
 
 Mac, Linux, or Windows with WSL. Needs `git`, Python 3, [uv](https://docs.astral.sh/uv/), Node.js 20.19+, Google Chrome, and a signed-in Claude Code. Linux and WSL also need `bubblewrap` and `socat`.
@@ -67,6 +80,7 @@ On Windows, run both commands and Claude Code inside WSL: the sandbox does not w
 
 | Skill | Description | Version | Default Agent | Supported Agents |
 | --- | --- | --- | --- | --- |
+| `consistent-ui` | Lock design tokens and shared components first, then build and verify UI so every page looks like one product. | `0.1.0` | `claude-code` | `claude-code` |
 | `harness-architect` | Design project-specific AI coding agent harnesses. | `0.1.0` | `claude-code` | `claude-code`, `codex`, `gemini`, `cursor` |
 | `pdf-report` | Write a body-only HTML fragment and get a styled A4 PDF report with page previews. | `0.1.0` | `claude-code` | `claude-code` |
 | `site-lookup` | Look up public data on websites without an API, using a pinned and sandboxed reverse-api-engineer. | `0.1.0` | `claude-code` | `claude-code` |
@@ -74,6 +88,7 @@ On Windows, run both commands and Claude Code inside WSL: the sandbox does not w
 ### Install Examples
 
 ```bash
+claude-skills install consistent-ui . --agent claude-code
 claude-skills install harness-architect . --agent claude-code
 claude-skills install harness-architect . --agent codex
 claude-skills install harness-architect . --agent gemini

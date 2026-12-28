@@ -1,0 +1,15 @@
+{
+  "name": "sgustjd2-skills",
+  "description": "GO9ME's reusable Claude Code skills",
+  "owner": { "name": "sgustjd2" },
+  "plugins": [
+    {
+      "name": "consistent-ui",
+      "source": "./",
+      "strict": false,
+      "version": "0.1.0",
+      "description": "토큰과 공통 컴포넌트를 먼저 고정하고 검사까지 돌려, 화면마다 달라지는 디자인과 AI 티를 막는 UI 스킬",
+      "skills": ["./skills/consistent-ui"]
+    }
+  ]
+}
