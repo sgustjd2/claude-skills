@@ -1,7 +1,7 @@
 {
   "name": "site-lookup",
-  "description": "Look up public data on websites without an API, using a pinned and sandboxed reverse-api-engineer.",
-  "version": "0.1.0",
+  "description": "Look up public data on websites without an API, with ego lite, or a pinned reverse-api-engineer when it is missing.",
+  "version": "0.3.0",
   "default_agent": "claude-code",
   "agents": {
     "claude-code": {
