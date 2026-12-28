@@ -49,6 +49,13 @@ def main():
         (client / "requirements.txt").write_text("requests==2.33.1\nunknown-package\n", encoding="utf-8")
         stopped = lookup("run", "test")
         assert stopped.returncode == 1 and "unknown-package" in stopped.stderr, stopped
+        kept = lookup("save", "명언 목록", "https://quotes.toscrape.com/", str(client / "api_client.py"))
+        assert kept.returncode == 0, kept
+        run_id = kept.stdout.strip()
+        for search in ("명언", "quotes.toscrape"):
+            assert [run["run_id"] for run in json.loads(lookup("list", search).stdout)] == [run_id]
+        assert json.loads(lookup("list", "없는 주제").stdout) == []
+        assert lookup("run", run_id).stdout.strip() == "제목 [] False"
         assert lookup("run", "../test").returncode == 2
         assert lookup("new", "x", "file:///etc/passwd").returncode == 2
     print("ok")
