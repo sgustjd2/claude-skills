@@ -47,6 +47,8 @@ def parse(text):
 
 
 def main(arg):
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     if arg not in KINDS and arg != "--check":
         for kind, (label, *_) in KINDS.items():
             print(f"{kind:10} {label}")
