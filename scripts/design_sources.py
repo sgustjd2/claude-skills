@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """Collect new posts from the design channels behind skills/consistent-ui.
 
-  python3 scripts/design_sources.py fetch --out DIR   # new transcripts and captions -> DIR
+  python3 scripts/design_sources.py fetch --out DIR   # new posts as text and video frames -> DIR
   python3 scripts/design_sources.py mark --out DIR    # record DIR as reviewed
 
-Needs yt-dlp for YouTube and ego-browser (signed in) for Instagram. Transcripts and
-captions belong to their authors: keep DIR outside the repository.
+Needs yt-dlp to list YouTube videos and ego-browser to watch them and to read Instagram
+(signed in). Transcripts, captions and frames belong to their authors: keep DIR outside
+the repository.
 """
 
 import argparse
+import base64
 import json
 import re
 import subprocess
@@ -41,6 +43,62 @@ try {
 }
 """
 
+YOUTUBE_JS = """
+const task = await createTaskSpace(%(space)s);
+try {
+  const page = task.page("p1");
+  for (const id of %(ids)s) {
+    let v;
+    try {
+      await page.goto("https://www.youtube.com/watch?v=" + id);
+      v = await page.evaluate(() => {
+        const r = window.ytInitialPlayerResponse || {};
+        return { status: r.playabilityStatus?.status || "UNKNOWN", reason: r.playabilityStatus?.reason || "",
+          length: +(r.videoDetails?.lengthSeconds || 0), description: r.videoDetails?.shortDescription || "",
+          captions: !!r.captions?.playerCaptionsTracklistRenderer?.captionTracks?.length };
+      });
+      if (v.status === "UNKNOWN" || /bot|봇/i.test(v.reason)) { console.log("STOP " + (v.reason || "no player on the page")); break; }
+      v.id = id; v.segments = []; v.sheet = ""; v.frames = 0;
+      if (v.status === "OK" && v.captions) {
+        const lines = "ytd-transcript-segment-renderer, transcript-segment-view-model";
+        const button = "ytd-video-description-transcript-section-renderer button";
+        try {
+          await page.waitForFunction((b) => document.querySelector(b), button, { timeout: 15000 });
+          await page.evaluate((b) => document.querySelector(b).click(), button);
+          await page.waitForFunction((l) => document.querySelector(l), lines, { timeout: 15000 });
+          v.segments = await page.evaluate((l) => [...document.querySelectorAll(l)].map((e) => e.innerText.replace(/\\s+/g, " ").trim()), lines);
+        } catch {}
+      }
+      if (v.status === "OK" && v.length) {
+        try { await page.waitForFunction(() => { const m = document.querySelector("video.html5-main-video"); if (m) m.muted = true; return m?.videoWidth && !document.querySelector(".ad-showing"); }, undefined, { timeout: 45000 }); } catch {}
+        const count = Math.min(12, Math.max(4, Math.round(v.length / 5)));
+        Object.assign(v, await page.evaluate(async ({ count, length }) => {
+          const m = document.querySelector("video.html5-main-video");
+          if (!m?.videoWidth || document.querySelector(".ad-showing")) return {};
+          m.pause();
+          const w = 480, h = Math.round(w * m.videoHeight / m.videoWidth), cols = 4;
+          const c = document.createElement("canvas");
+          c.width = w * cols; c.height = h * Math.ceil(count / cols);
+          const g = c.getContext("2d");
+          let frames = 0;
+          for (let i = 0; i < count; i++) {
+            m.currentTime = length * (i + 0.5) / count;
+            for (let n = 0; n < 60 && (m.seeking || m.readyState < 2); n++) await new Promise((r) => setTimeout(r, 100));
+            if (m.seeking || m.readyState < 2) continue;
+            g.drawImage(m, (frames %% cols) * w, Math.floor(frames / cols) * h, w, h);
+            frames++;
+          }
+          return { frames, sheet: frames ? c.toDataURL("image/jpeg", 0.8) : "" };
+        }, { count, length: v.length }));
+      }
+    } catch (e) { console.log("SKIP " + id + " " + String(e).slice(0, 200)); continue; }
+    console.log("VIDEO" + JSON.stringify(v));
+  }
+} finally {
+  await task.finish({ keep: [] });
+}
+"""
+
 
 def load():
     return json.loads(STATE.read_text(encoding="utf-8"))
@@ -65,32 +123,36 @@ def youtube_new(source, seen):
     return items
 
 
-class RateLimited(Exception):
-    pass
-
-
-def transcript(vid, tmp):
-    r = run(["yt-dlp", "--skip-download", "--ignore-no-formats-error", "--write-auto-subs", "--write-subs",
-         "--sub-langs", "ko-orig,ko", "--sub-format", "json3", "--no-progress",
-         "--extractor-args", "youtube:player_skip=js", "-o", str(tmp / "%(id)s.%(ext)s"),
-         f"https://www.youtube.com/watch?v={vid}"])
-    files = sorted(tmp.glob(f"{vid}.*.json3"))
-    if not files:
-        if "HTTP Error 429" in r.stderr:
-            raise RateLimited
-        print(f"  no transcript {vid}: {(r.stderr.strip().splitlines() or ['no subtitles'])[-1][:200]}")
-        return ""
-    out, last = [], -99
-    for event in json.loads(files[0].read_text(encoding="utf-8")).get("events", []):
-        text = "".join(seg.get("utf8", "") for seg in event.get("segs", [])).strip()
-        if not text:
+def watch(items, out, space):
+    """Description, transcript and a frame sheet per video. Videos missing from the result were not seen."""
+    script = YOUTUBE_JS % {"space": json.dumps(space), "ids": json.dumps([i["id"] for i in items])}
+    try:
+        r = run(["ego-browser", "nodejs"], input=script)
+        stdout = r.stdout
+        if "VIDEO" not in stdout and "STOP" not in stdout:
+            print(f"  FAIL ego lite opened no video: {(r.stderr or stdout).strip()[-200:]}")
+    except subprocess.TimeoutExpired as exc:
+        stdout = (exc.stdout or b"").decode("utf-8", "replace")
+    results = {}
+    for line in stdout.splitlines():
+        if line.startswith("SKIP"):
+            print(f"  {line}")
+        if line.startswith("STOP"):
+            print(f"  {line}: the remaining videos wait for the next run")
+        if not line.startswith("VIDEO"):
             continue
-        sec = event["tStartMs"] // 1000
-        if sec - last >= 60:
-            out.append(f"\n[{sec // 60}:{sec % 60:02d}]")
-            last = sec
-        out.append(text)
-    return re.sub(" +", " ", " ".join(out)).strip()
+        v = json.loads(line[5:])
+        frames = None
+        if v["sheet"]:
+            frames = out / f"{space.split()[-1]}_{v['id']}.jpg"
+            frames.write_bytes(base64.b64decode(v["sheet"].partition(",")[2]))
+        lost = v["captions"] and not v["segments"]
+        text = ""
+        if v["status"] == "OK" and not lost and (v["segments"] or v["description"] or frames):
+            text = f"[length] {v['length']}s\n\n[description]\n{v['description']}\n\n[transcript]\n" + "\n".join(v["segments"])
+        print(f"  {v['id']}: {v['status']}, {v['length']}s, transcript {len(v['segments'])} lines, frames {v['frames']}")
+        results[v["id"]] = (text, frames)
+    return results
 
 
 def instagram_new(source, seen):
@@ -110,10 +172,8 @@ def fetch(out, limit):
     if ROOT in out.resolve().parents or out.resolve() == ROOT:
         sys.exit("error: --out must be outside the repository")
     out.mkdir(parents=True, exist_ok=True)
-    tmp = out / "raw"
-    tmp.mkdir(exist_ok=True)
     state = load()
-    report, failed, limited = [], False, False
+    report, failed = [], False
     for source in state["sources"]:
         seen = set(source["seen"])
         try:
@@ -123,22 +183,17 @@ def fetch(out, limit):
             failed = True
             continue
         print(f"{source['name']}: new {len(items)}, taking {min(len(items), limit)}")
-        for item in items[:limit]:
-            text = item.pop("text", None)
-            if text is None:
-                if limited:
-                    break
-                try:
-                    text = transcript(item["id"], tmp)
-                except RateLimited:
-                    # Left out of new.json, so mark() neither counts a try nor records it as seen.
-                    print("  LIMIT YouTube returned HTTP 429: skipping the remaining videos until the next run")
-                    limited = True
-                    break
+        items = items[:limit]
+        if source["type"] == "youtube":
+            seen_now = watch(items, out, f"design sources {source['name']}") if items else {}
+            # A video that was not opened stays out of new.json, so mark() neither counts a try nor records it.
+            items = [i for i in items if i["id"] in seen_now]
+        for item in items:
+            text, frames = (item.pop("text"), None) if "text" in item else seen_now[item["id"]]
             path = out / f"{source['name']}_{item['id']}.txt"
             if text:
                 path.write_text(text, encoding="utf-8")
-            report.append({**item, "source": source["name"], "file": str(path) if text else None})
+            report.append({**item, "source": source["name"], "file": str(path) if text else None, "frames": str(frames) if frames else None})
     (out / "new.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"total {len(report)}, with text {sum(1 for r in report if r['file'])}")
     return 1 if failed else 0
