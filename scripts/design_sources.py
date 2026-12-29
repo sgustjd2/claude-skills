@@ -151,7 +151,8 @@ def watch(items, out, space):
         if v["status"] == "OK" and not lost and (v["segments"] or v["description"] or frames):
             text = f"[length] {v['length']}s\n\n[description]\n{v['description']}\n\n[transcript]\n" + "\n".join(v["segments"])
         print(f"  {v['id']}: {v['status']}, {v['length']}s, transcript {len(v['segments'])} lines, frames {v['frames']}")
-        results[v["id"]] = (text, frames)
+        locked = v["status"] == "UNPLAYABLE" and bool(re.search("회원|member", v["reason"]))
+        results[v["id"]] = (text, frames, locked)
     return results
 
 
@@ -189,13 +190,13 @@ def fetch(out, limit):
             # A video that was not opened stays out of new.json, so mark() neither counts a try nor records it.
             items = [i for i in items if i["id"] in seen_now]
         for item in items:
-            text, frames = (item.pop("text"), None) if "text" in item else seen_now[item["id"]]
+            text, frames, locked = (item.pop("text"), None, False) if "text" in item else seen_now[item["id"]]
             path = out / f"{source['name']}_{item['id']}.txt"
             if text:
                 path.write_text(text, encoding="utf-8")
-            report.append({**item, "source": source["name"], "file": str(path) if text else None, "frames": str(frames) if frames else None})
+            report.append({**item, "source": source["name"], "file": str(path) if text else None, "frames": str(frames) if frames else None, "locked": locked})
     (out / "new.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"total {len(report)}, with text {sum(1 for r in report if r['file'])}")
+    print(f"total {len(report)}, with text {sum(1 for r in report if r['file'])}, members only {sum(1 for r in report if r['locked'])}")
     return 1 if failed else 0
 
 
@@ -205,7 +206,8 @@ def mark(out):
     for item in json.loads((out / "new.json").read_text(encoding="utf-8")):
         source = by_name[item["source"]]
         tries = source.setdefault("no_text_yet", {})
-        if not item["file"]:
+        # Members-only videos cannot be read later either, so they are recorded at once.
+        if not item["file"] and not item["locked"]:
             tries[item["id"]] = tries.get(item["id"], 0) + 1
             if tries[item["id"]] < MAX_TRIES:
                 continue

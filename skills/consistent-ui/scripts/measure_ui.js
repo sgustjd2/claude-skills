@@ -60,7 +60,7 @@
     if (parseFloat(s.fontSize) < 12) add("12px 미만 글자", el, s.fontSize);
     if (el.scrollWidth > el.clientWidth + 1 && s.overflowX === "hidden" && s.textOverflow !== "ellipsis") add("잘린 글자", el);
     const bg = backdrop(el);
-    if (bg && s.color.startsWith("rgb") && !el.closest(':disabled, [aria-disabled="true"]')) {
+    if (bg && s.color.startsWith("rgb") && !el.closest(':disabled, [aria-disabled="true"], label:has(> input:disabled)')) {
       const [a, b] = [lum(rgb(s.color)), lum(bg)].sort((x, y) => y - x);
       const ratio = (a + 0.05) / (b + 0.05);
       const large = parseFloat(s.fontSize) >= 24 || (parseFloat(s.fontSize) >= 18.66 && +s.fontWeight >= 700);

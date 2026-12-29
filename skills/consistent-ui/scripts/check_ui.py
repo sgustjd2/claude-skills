@@ -130,7 +130,7 @@ def main():
             if is_token:
                 continue
             at = f"{where(m.start())}  {prop}: {value[:60]}"
-            if RAW_COLOR.search(value):
+            if RAW_COLOR.search(value) and prop != "--swatch":  # product colour, not a design choice
                 errors["토큰 파일 밖의 직접 지정 색"].append(at)
             if prop in TOKEN_ONLY and "var(" not in value and value.lower() not in KEYWORDS and not value.endswith("em") \
                     or prop in TOKEN_ONLY and value.endswith("rem") and "var(" not in value:
@@ -142,6 +142,9 @@ def main():
             if not is_component and prop in {"height", "min-height", "border-radius", "font-size", "font-weight"} \
                     and CONTROL.search(selector_at(css, m.start())):
                 errors["공통 컴포넌트 밖에서 버튼·입력창 모양을 다시 정의"].append(at)
+
+        if ext in {".html", ".htm"} and re.search(r"<html\b", text, re.I) and not re.search(r"<meta[^>]+name=[\"']?viewport", text, re.I):
+            errors["viewport 메타 태그 없음 (모바일 배치가 적용되지 않음)"].append(str(f))
 
         if ext in MARKUP_EXT:
             for m in TW_RAW.finditer(text):
