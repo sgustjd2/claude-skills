@@ -143,7 +143,7 @@ Paste this into Claude Code on the other computer.
 
 | Skill | Description | Version | Default Agent | Supported Agents |
 | --- | --- | --- | --- | --- |
-| `consistent-ui` | Lock design tokens and shared components first, then build and verify UI so every page looks like one product. | `0.1.0` | `claude-code` | `claude-code` |
+| `consistent-ui` | Lock design tokens and shared components first, then build and verify UI so every page looks like one product. | `0.1.1` | `claude-code` | `claude-code` |
 | `harness-architect` | Design project-specific AI coding agent harnesses. | `0.1.0` | `claude-code` | `claude-code`, `codex`, `gemini`, `cursor` |
 | `pdf-report` | Write a body-only HTML fragment and get a styled A4 PDF report with page previews. | `0.1.0` | `claude-code` | `claude-code` |
 | `site-lookup` | Look up public data on websites without an API, with ego lite, or a pinned reverse-api-engineer when it is missing. | `0.3.0` | `claude-code` | `claude-code` |
