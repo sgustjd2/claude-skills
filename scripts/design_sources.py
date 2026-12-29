@@ -65,13 +65,20 @@ def youtube_new(source, seen):
     return items
 
 
+class RateLimited(Exception):
+    pass
+
+
 def transcript(vid, tmp):
-    run(["yt-dlp", "--skip-download", "--ignore-no-formats-error", "--write-auto-subs", "--write-subs",
+    r = run(["yt-dlp", "--skip-download", "--ignore-no-formats-error", "--write-auto-subs", "--write-subs",
          "--sub-langs", "ko-orig,ko", "--sub-format", "json3", "--no-progress",
          "--extractor-args", "youtube:player_skip=js", "-o", str(tmp / "%(id)s.%(ext)s"),
          f"https://www.youtube.com/watch?v={vid}"])
     files = sorted(tmp.glob(f"{vid}.*.json3"))
     if not files:
+        if "HTTP Error 429" in r.stderr:
+            raise RateLimited
+        print(f"  no transcript {vid}: {(r.stderr.strip().splitlines() or ['no subtitles'])[-1][:200]}")
         return ""
     out, last = [], -99
     for event in json.loads(files[0].read_text(encoding="utf-8")).get("events", []):
@@ -106,7 +113,7 @@ def fetch(out, limit):
     tmp = out / "raw"
     tmp.mkdir(exist_ok=True)
     state = load()
-    report, failed = [], False
+    report, failed, limited = [], False, False
     for source in state["sources"]:
         seen = set(source["seen"])
         try:
@@ -119,7 +126,15 @@ def fetch(out, limit):
         for item in items[:limit]:
             text = item.pop("text", None)
             if text is None:
-                text = transcript(item["id"], tmp)
+                if limited:
+                    break
+                try:
+                    text = transcript(item["id"], tmp)
+                except RateLimited:
+                    # Left out of new.json, so mark() neither counts a try nor records it as seen.
+                    print("  LIMIT YouTube returned HTTP 429: skipping the remaining videos until the next run")
+                    limited = True
+                    break
             path = out / f"{source['name']}_{item['id']}.txt"
             if text:
                 path.write_text(text, encoding="utf-8")
